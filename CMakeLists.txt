@@ -21,6 +21,8 @@ qt_add_executable(DeviceLink
     src/LocalEchoServer.cpp
     src/SerialSession.h
     src/SerialSession.cpp
+    src/FrameStore.h
+    src/FrameStore.cpp
 )
 
 target_include_directories(DeviceLink PRIVATE src)
