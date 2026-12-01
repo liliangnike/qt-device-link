@@ -13,4 +13,6 @@ public:
 
 private:
     static constexpr const char* kConnectionName = "devicelink";
+
+    QString m_lastError;
 };
