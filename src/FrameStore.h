@@ -10,9 +10,13 @@ public:
 
     bool open();
     void close();
+    bool isOpen() const;
+    QString getLastError() const;
+    QString getDatabasePath() const;
 
 private:
     static constexpr const char* kConnectionName = "devicelink";
 
+    QString m_dbPath;
     QString m_lastError;
 };
