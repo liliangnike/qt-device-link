@@ -15,6 +15,7 @@ public:
     QString getDatabasePath() const;
 
 private:
+    bool ensureSchema();
     static constexpr const char* kConnectionName = "devicelink";
 
     QString m_dbPath;

@@ -1,6 +1,7 @@
 #include <QDir>
 #include <QSqlDatabase>
 #include <QSqlError>
+#include <QSqlQuery>
 #include <QStandardPaths>
 
 #include "FrameStore.h"
@@ -55,4 +56,31 @@ bool FrameStore::isOpen() const
 QString FrameStore::getLastError() const
 {
     return m_lastError;
+}
+
+bool FrameStore::ensureSchema()
+{
+    QSqlDatabase db = QSqlDatabase::database(kConnectionName);
+    if(!db.isOpen()) {
+        m_lastError = QStringLiteral("Database not open.");
+        return false;
+    }
+
+    QSqlQuery query(db);
+    const QString sql = QStringLiteral(
+        "CREATE TABLE IF NOT EXISTS frames ("
+        "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "  ts TEXT NOT NULL,"
+        "  channel TEXT NOT NULL,"
+        "  len INTEGER NOT NULL,"
+        "  payload BLOB NOT NULL,"
+        "  hex TEXT NOT NULL"
+        ")");
+
+    if(!query.exec(sql)) {
+        m_lastError = query.lastError().text();
+        return false;
+    }
+
+    return true;
 }
