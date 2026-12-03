@@ -6,7 +6,7 @@ class FrameStore
 {
 public:
     FrameStore() = default;
-    ~FrameStore();
+    ~FrameStore() = default;
 
     bool open();
     void close();
