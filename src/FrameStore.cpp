@@ -10,7 +10,7 @@ QString FrameStore::getDatabasePath() const
 {
     QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if(dir.isEmpty()) {
-        dir = QDir::homePath() + QStringLiteral("./devicelink");
+        dir = QDir::homePath() + QStringLiteral("/.devicelink");
     }
     QDir().mkpath(dir);
 
@@ -28,6 +28,11 @@ bool FrameStore::open()
     if(!db.open()) {
         m_lastError = db.lastError().text();
         QSqlDatabase::removeDatabase(kConnectionName);
+        return false;
+    }
+
+    if(!ensureSchema()) {
+        close();
         return false;
     }
 

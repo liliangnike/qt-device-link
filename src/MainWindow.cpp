@@ -1,5 +1,4 @@
 #include "MainWindow.h"
-#include "FrameStore.h"
 
 #include <QAction>
 #include <QApplication>
@@ -26,7 +25,7 @@
 #include <QComboBox>
 #include <QSerialPortInfo>
 
-FrameStore g_db_store;
+FrameStore m_db_store;
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -53,11 +52,11 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(&m_echo, &LocalEchoServer::logLine, this, &MainWindow::appendLog);
 
-    if(g_db_store.open()) {
-        appendLog(tr("DB opened: %1").arg(g_db_store.getDatabasePath()));
+    if(m_db_store.open()) {
+        appendLog(tr("DB opened: %1").arg(m_db_store.getDatabasePath()));
     }
     else {
-        appendLog(tr("DB: %1").arg(g_db_store.getLastError()));
+        appendLog(tr("DB: %1").arg(m_db_store.getLastError()));
     }
 
     onStartLocalEcho();
@@ -477,5 +476,6 @@ void MainWindow::onQtBasics()
 void MainWindow::closeEvent(QCloseEvent *event)
 {
     saveSettings();
+    m_db_store.close();
     QMainWindow::closeEvent(event);
 }

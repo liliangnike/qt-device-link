@@ -4,6 +4,7 @@
 #include "LocalEchoServer.h"
 #include "TcpSession.h"
 #include "SerialSession.h"
+#include "FrameStore.h"
 
 #include <QMainWindow>
 #include <qcombobox.h>
@@ -90,4 +91,6 @@ private:
 
     QAction *m_connectAct = nullptr;
     QAction *m_disconnectAct = nullptr;
+
+    FrameStore m_db_store;
 };
