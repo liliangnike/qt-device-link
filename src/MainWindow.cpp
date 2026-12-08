@@ -25,8 +25,6 @@
 #include <QComboBox>
 #include <QSerialPortInfo>
 
-FrameStore m_db_store;
-
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
@@ -289,6 +287,14 @@ void MainWindow::addFrameRow(const DeviceFrame &fr)
     m_table->setItem(row, 2, new QTableWidgetItem(QString::fromUtf8(fr.payload)));
     m_table->setItem(row, 3, new QTableWidgetItem(QString::fromLatin1(fr.payload.toHex(' '))));
     m_table->scrollToBottom();
+
+    if(!m_db_store.insertFrame(
+        isTcpMode() ? QStringLiteral("tcp") : QStringLiteral("serial"),
+        fr.length,
+        fr.payload)) {
+        // fail to insert
+        appendLog(tr("DB: %1").arg(m_db_store.getLastError()));
+    }
 }
 
 void MainWindow::onConnect()

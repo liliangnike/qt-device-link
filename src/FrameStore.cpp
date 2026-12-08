@@ -3,6 +3,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
+#include <QDateTime>
 
 #include "FrameStore.h"
 
@@ -61,6 +62,31 @@ bool FrameStore::isOpen() const
 QString FrameStore::getLastError() const
 {
     return m_lastError;
+}
+
+bool FrameStore::insertFrame(const QString& channel, quint16 len, const QByteArray& payload)
+{
+    if(!isOpen()) {
+        m_lastError = QStringLiteral("Database not open.");
+        return false;
+    }
+
+    QSqlDatabase db = QSqlDatabase::database(kConnectionName);
+    QSqlQuery query(db);
+    query.prepare(QStringLiteral(
+        "INSERT INTO frames (ts, channel, len, payload, hex) "
+        "VALUES (?, ?, ?, ?, ?)"));
+    query.addBindValue(QDateTime::currentDateTime().toString(Qt::ISODate));
+    query.addBindValue(channel);
+    query.addBindValue(len);
+    query.addBindValue(payload);
+    query.addBindValue(QString::fromLatin1(payload.toHex(' ')));
+    if(!query.exec()) {
+        m_lastError = query.lastError().text();
+        return false;
+    }
+
+    return true;
 }
 
 bool FrameStore::ensureSchema()

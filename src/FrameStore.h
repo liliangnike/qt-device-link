@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QString>
+#include <QByteArray>
+#include <QtGlobal>
 
 class FrameStore
 {
@@ -13,6 +15,7 @@ public:
     bool isOpen() const;
     QString getLastError() const;
     QString getDatabasePath() const;
+    bool insertFrame(const QString& channel, quint16 len, const QByteArray& payload);
 
 private:
     bool ensureSchema();
