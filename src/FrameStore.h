@@ -16,6 +16,7 @@ public:
     QString getLastError() const;
     QString getDatabasePath() const;
     bool insertFrame(const QString& channel, quint16 len, const QByteArray& payload);
+    bool clearAll();
 
 private:
     bool ensureSchema();

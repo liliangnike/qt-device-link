@@ -44,6 +44,7 @@ private slots:
     void onStartLocalEcho();
     void onChannelChanged(int index);
     void onRefreshPorts();
+    void onClearFrameHistory();
 
 protected:
     void closeEvent(QCloseEvent *event) override;

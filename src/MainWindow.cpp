@@ -196,6 +196,8 @@ void MainWindow::buildMenus()
     fileMenu->addSeparator();
     fileMenu->addAction(tr("Clear log"), this, &MainWindow::onClearLog);
     fileMenu->addSeparator();
+    fileMenu->addAction(tr("Clear frame history"), this, &MainWindow::onClearFrameHistory);
+    fileMenu->addSeparator();
     fileMenu->addAction(tr("E&xit"), this, &QWidget::close);
 
     auto *tb = addToolBar(tr("Main"));
@@ -449,6 +451,25 @@ void MainWindow::onChannelChanged(int index)
 void MainWindow::onRefreshPorts()
 {
     refreshSerialPorts();
+}
+
+void MainWindow::onClearFrameHistory()
+{
+    const auto ans = QMessageBox::question(
+        this,
+        tr("Clear frame history"),
+        tr("Delete all rows in the SQLite frames table?"),
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::No);
+
+    if(ans != QMessageBox::Yes) return;
+
+    if(!m_db_store.clearAll()) {
+        appendLog(tr("DB: %1").arg(m_db_store.getLastError()));
+        return;
+    }
+
+    appendLog(tr("Frame history cleared in database."));
 }
 
 void MainWindow::onClearLog()

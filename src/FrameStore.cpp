@@ -89,6 +89,23 @@ bool FrameStore::insertFrame(const QString& channel, quint16 len, const QByteArr
     return true;
 }
 
+bool FrameStore::clearAll()
+{
+    if(!isOpen()) {
+        m_lastError = QStringLiteral("Database not open.");
+        return false;
+    }
+
+    QSqlDatabase db = QSqlDatabase::database(kConnectionName);
+    QSqlQuery query(db);
+
+    if(!query.exec(QStringLiteral("DELETE FROM frames"))) {
+        m_lastError = query.lastError().text();
+        return false;
+    }
+    return true;
+}
+
 bool FrameStore::ensureSchema()
 {
     QSqlDatabase db = QSqlDatabase::database(kConnectionName);
