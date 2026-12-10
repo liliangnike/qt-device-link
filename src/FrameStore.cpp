@@ -106,6 +106,48 @@ bool FrameStore::clearAll()
     return true;
 }
 
+QVector<StoredFrame> FrameStore::fetchRecent(int limit)
+{
+    if(!isOpen()) {
+        m_lastError = QStringLiteral("Database not open.");
+        return {};
+    }
+
+    QVector<StoredFrame> ans;
+
+    QSqlDatabase db = QSqlDatabase::database(kConnectionName);
+    QSqlQuery query(db);
+
+    query.prepare(QStringLiteral(
+        "SELECT id, ts, channel, len, payload, hex "
+        "FROM frames"
+        "ORDER BY id DESC"
+        "LIMIT ?"));
+
+    if(limit <= 0) limit = 100;
+    query.addBindValue(limit);
+
+    if(!query.exec()) {
+        m_lastError = query.lastError().text();
+        return {};
+    }
+
+    while (query.next()) {
+        StoredFrame row;
+
+        row.id = query.value(0).toLongLong();
+        row.ts = query.value(1).toString();
+        row.channel = query.value(2).toString();
+        row.len = (quint16)(query.value(3).toInt());
+        row.payload = query.value(4).toByteArray();
+        row.hex = query.value(5).toString();
+
+        ans.prepend(row);   // Append reversely
+    }
+
+    return ans;
+}
+
 bool FrameStore::ensureSchema()
 {
     QSqlDatabase db = QSqlDatabase::database(kConnectionName);
