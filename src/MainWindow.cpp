@@ -198,6 +198,8 @@ void MainWindow::buildMenus()
     fileMenu->addSeparator();
     fileMenu->addAction(tr("Clear frame history"), this, &MainWindow::onClearFrameHistory);
     fileMenu->addSeparator();
+    fileMenu->addAction(tr("Reload history"), this, &MainWindow::onReloadHistory);
+    fileMenu->addSeparator();
     fileMenu->addAction(tr("E&xit"), this, &QWidget::close);
 
     auto *tb = addToolBar(tr("Main"));
@@ -470,6 +472,28 @@ void MainWindow::onClearFrameHistory()
     }
 
     appendLog(tr("Frame history cleared in database."));
+}
+
+void MainWindow::onReloadHistory()
+{
+    if(!m_db_store.isOpen()) {
+        appendLog(tr("Database not open."));
+        return;
+    }
+
+    const auto rows = m_db_store.fetchRecent(100);
+    m_table->setRowCount(0);
+    const int row = m_table->rowCount();
+    for(int idx = 0; idx < row; idx++) {
+        StoredFrame frame = rows[idx];
+        m_table->insertRow(idx);
+        m_table->setItem(row, 0, new QTableWidgetItem(frame.ts));
+        m_table->setItem(row, 1, new QTableWidgetItem(QString::number(frame.len)));
+        m_table->setItem(row, 2, new QTableWidgetItem(QString::fromUtf8(frame.payload)));
+        m_table->setItem(row, 3, new QTableWidgetItem(QString::fromLatin1(frame.payload.toHex(' '))));
+    }
+    m_table->scrollToBottom();
+    appendLog(tr("Reloaded %1 frame(s) from database.").arg(rows.size()));
 }
 
 void MainWindow::onClearLog()
