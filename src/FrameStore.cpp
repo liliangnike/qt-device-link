@@ -1,11 +1,31 @@
 #include <QDir>
+#include <QFile>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QDateTime>
+#include <QTextStream>
+#include <QStringConverter>
 
 #include "FrameStore.h"
+
+namespace {
+
+QString csvField(const QString &field)
+{
+    const bool needQuotes = field.contains(QLatin1Char(','))
+        || field.contains(QLatin1Char('"'))
+        || field.contains(QLatin1Char('\n'))
+        || field.contains(QLatin1Char('\r'));
+    QString escaped = field;
+    escaped.replace(QLatin1Char('"'), QStringLiteral("\"\""));
+    if(needQuotes)
+        return QLatin1Char('"') + escaped + QLatin1Char('"');
+    return escaped;
+}
+
+} // namespace
 
 QString FrameStore::getDatabasePath() const
 {
@@ -146,6 +166,66 @@ QVector<StoredFrame> FrameStore::fetchRecent(int limit)
     }
 
     return ans;
+}
+
+bool FrameStore::exportAllFramesToCsv(const QString &filePath)
+{
+    if(!isOpen()) {
+        m_lastError = QStringLiteral("Database not open.");
+        return false;
+    }
+
+    QFile file(filePath);
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        m_lastError = file.errorString();
+        return false;
+    }
+
+    file.write("\xEF\xBB\xBF");
+
+    QTextStream out(&file);
+    out.setEncoding(QStringConverter::Utf8);
+    out << QStringLiteral("id,ts,channel,len,payload_utf8,hex\n");
+
+    QSqlDatabase db = QSqlDatabase::database(kConnectionName);
+    QSqlQuery query(db);
+    if(!query.exec(QStringLiteral(
+            "SELECT id, ts, channel, len, payload, hex "
+            "FROM frames "
+            "ORDER BY id"))) {
+        m_lastError = query.lastError().text();
+        return false;
+    }
+
+    while(query.next()) {
+        const QString id = QString::number(query.value(0).toLongLong());
+        const QString ts = query.value(1).toString();
+        const QString channel = query.value(2).toString();
+        const QString len = QString::number(query.value(3).toInt());
+        const QString payloadUtf8 = QString::fromUtf8(query.value(4).toByteArray());
+        const QString hex = query.value(5).toString();
+
+        out << csvField(id) << QLatin1Char(',')
+            << csvField(ts) << QLatin1Char(',')
+            << csvField(channel) << QLatin1Char(',')
+            << csvField(len) << QLatin1Char(',')
+            << csvField(payloadUtf8) << QLatin1Char(',')
+            << csvField(hex) << QLatin1Char('\n');
+    }
+
+    if(out.status() != QTextStream::Ok) {
+        m_lastError = QStringLiteral("Failed while writing CSV.");
+        return false;
+    }
+
+    out.flush();
+    if(!file.flush()) {
+        m_lastError = file.errorString();
+        return false;
+    }
+
+    m_lastError.clear();
+    return true;
 }
 
 bool FrameStore::ensureSchema()

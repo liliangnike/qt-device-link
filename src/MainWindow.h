@@ -46,6 +46,7 @@ private slots:
     void onRefreshPorts();
     void onClearFrameHistory();
     void onReloadHistory();
+    void onExportFramesToCsv();
 
 protected:
     void closeEvent(QCloseEvent *event) override;

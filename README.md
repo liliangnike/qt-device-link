@@ -72,9 +72,9 @@ cmake --build build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug
 - **库文件**：首次 `open` 成功后，日志里有 `DB opened: ...`；Windows 通常在  
   `%AppData%\DeviceLink\DeviceLink\devicelink.db`（与 `main.cpp` 里 Organization/Application 名一致）。
 - **查看**：可用 [DB Browser for SQLite](https://sqlitebrowser.org/) 打开该 `.db` → 表 `frames`。
-- **菜单**：**File → Clear log** 只清界面日志和表格；**File → Clear frame history** 只删库里的行；**File → Reload history** 从库载入最近 100 条填表（关程序再开后常用）。
+- **菜单**：**File → Clear log** 只清界面日志和表格；**File → Clear frame history** 只删库里的行；**File → Reload history** 从库载入最近 100 条填表；**File → Export frames to CSV…** 导出全部帧（UTF-8，含 BOM，Excel/WPS 可直接打开）。
 
-未做（以后有空再加）：CSV 导出、MySQL、`QSqlTableModel` 绑表、启动自动加载历史。提纲见 `docs/phase3-sqlite.md` Day 9–10。
+未做（选修）：MySQL、`QSqlTableModel` 绑表、启动自动加载历史。
 
 ## 代码地图
 
@@ -85,7 +85,7 @@ cmake --build build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug
 | `src/SerialSession.*` | `QSerialPort` 收发 |
 | `src/LocalEchoServer.*` | 本机 TCP echo（联调） |
 | `src/FrameParser.*` | 长度前缀粘包 |
-| `src/FrameStore.*` | SQLite 开库、建表、`insertFrame`、`fetchRecent`、`clearAll` |
+| `src/FrameStore.*` | SQLite 开库、建表、`insertFrame`、`fetchRecent`、`exportAllFramesToCsv`、`clearAll` |
 | `docs/qt-basics.md` | 核心概念 |
 | `docs/recap.md` | 面试口述提纲 |
 | `PLAN.md` | 原两周任务 |
@@ -97,7 +97,7 @@ cmake --build build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug
 |------|------|------|
 | Phase 1 | Widgets、TCP、echo、粘包、QSettings | 完成 |
 | Phase 2 | `QSerialPort`、双通道 UI | 完成 |
-| Phase 3 | SQLite 帧历史（见上） | 完成（插入/清库/Reload；CSV 未做） |
+| Phase 3 | SQLite 帧历史（见上） | 完成 |
 | Phase 4 | Charts / Qt Test / QML 小 demo | 选修，未开始 |
 
 **DeviceLink 主线路到此可收工**：TCP + 串口 + SQLite，够面试演示和小项目展示；Phase 4 与 CSV 导出留作以后练习。

@@ -23,6 +23,7 @@
 #include <QTextCharFormat>  // Characters format (color, bold, size, .etc)
 #include <QTextCursor>      // Cursor in QPlainTextEdit
 #include <QComboBox>
+#include <QFileDialog>
 #include <QSerialPortInfo>
 
 MainWindow::MainWindow(QWidget *parent)
@@ -199,6 +200,7 @@ void MainWindow::buildMenus()
     fileMenu->addAction(tr("Clear frame history"), this, &MainWindow::onClearFrameHistory);
     fileMenu->addSeparator();
     fileMenu->addAction(tr("Reload history"), this, &MainWindow::onReloadHistory);
+    fileMenu->addAction(tr("Export frames to CSV…"), this, &MainWindow::onExportFramesToCsv);
     fileMenu->addSeparator();
     fileMenu->addAction(tr("E&xit"), this, &QWidget::close);
 
@@ -495,6 +497,30 @@ void MainWindow::onReloadHistory()
     appendLog(tr("Reloaded %1 frame(s) from database.").arg(rows.size()));
 }
 
+void MainWindow::onExportFramesToCsv()
+{
+    if(!m_db_store.isOpen()) {
+        appendLog(tr("DB: %1").arg(m_db_store.getLastError()));
+        return;
+    }
+
+    const QString path = QFileDialog::getSaveFileName(
+        this,
+        tr("Export frames to CSV"),
+        QString(),
+        tr("CSV files (*.csv);;All files (*.*)"));
+
+    if(path.isEmpty())
+        return;
+
+    if(!m_db_store.exportAllFramesToCsv(path)) {
+        appendLog(tr("DB export: %1").arg(m_db_store.getLastError()));
+        return;
+    }
+
+    appendLog(tr("Exported frames to %1").arg(path));
+}
+
 void MainWindow::onClearLog()
 {
     m_log->clear();
@@ -512,7 +538,7 @@ void MainWindow::onAbout()
            "TCP demo: 127.0.0.1:19000 with in-app local echo.\n"
            "RX/TX on GUI thread; fine for lab traffic.\n"
            "SQLite frame history: %1\n"
-           "Not done: QML, Model/View table, moveToThread, Modbus, CSV/MySQL export.")
+           "Not done: QML, Model/View table, moveToThread, Modbus, MySQL.")
             .arg(m_db_store.isOpen() ? m_db_store.getDatabasePath() : m_db_store.getLastError()));
 }
 

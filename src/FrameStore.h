@@ -28,6 +28,7 @@ public:
     bool insertFrame(const QString& channel, quint16 len, const QByteArray& payload);
     bool clearAll();
     QVector<StoredFrame> fetchRecent(int limit);
+    bool exportAllFramesToCsv(const QString &filePath);
 
 private:
     bool ensureSchema();

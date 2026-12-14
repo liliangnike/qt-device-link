@@ -28,4 +28,4 @@
 表很小，手动 `INSERT` + 偶尔 `SELECT` 更清晰；大数据量再用 Model + `QTableView`。
 
 **不会什么 / 诚实边界**  
-QML、自定义 Model、Modbus、`moveToThread` 实装、**CSV 导出 / MySQL**。串口已做基础 open/read/write。SQLite 已做存帧与 Reload，**未做 QSqlTableModel 绑表**。
+QML、自定义 Model、Modbus、`moveToThread` 实装、**MySQL**。串口已做基础 open/read/write。SQLite 已做存帧、Reload、**CSV 导出**，**未做 QSqlTableModel 绑表**。
