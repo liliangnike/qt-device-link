@@ -483,14 +483,13 @@ void MainWindow::onReloadHistory()
 
     const auto rows = m_db_store.fetchRecent(100);
     m_table->setRowCount(0);
-    const int row = m_table->rowCount();
-    for(int idx = 0; idx < row; idx++) {
-        StoredFrame frame = rows[idx];
+    for (int idx = 0; idx < rows.size(); ++idx) {
+        const StoredFrame &frame = rows[idx];
         m_table->insertRow(idx);
-        m_table->setItem(row, 0, new QTableWidgetItem(frame.ts));
-        m_table->setItem(row, 1, new QTableWidgetItem(QString::number(frame.len)));
-        m_table->setItem(row, 2, new QTableWidgetItem(QString::fromUtf8(frame.payload)));
-        m_table->setItem(row, 3, new QTableWidgetItem(QString::fromLatin1(frame.payload.toHex(' '))));
+        m_table->setItem(idx, 0, new QTableWidgetItem(frame.ts));
+        m_table->setItem(idx, 1, new QTableWidgetItem(QString::number(frame.len)));
+        m_table->setItem(idx, 2, new QTableWidgetItem(QString::fromUtf8(frame.payload)));
+        m_table->setItem(idx, 3, new QTableWidgetItem(frame.hex));
     }
     m_table->scrollToBottom();
     appendLog(tr("Reloaded %1 frame(s) from database.").arg(rows.size()));
@@ -512,7 +511,9 @@ void MainWindow::onAbout()
            "Frame: uint16 BE length + UTF-8 payload; shared FrameParser.\n"
            "TCP demo: 127.0.0.1:19000 with in-app local echo.\n"
            "RX/TX on GUI thread; fine for lab traffic.\n"
-           "Not done: QML, Model/View table, moveToThread, Modbus/SQL."));
+           "SQLite frame history: %1\n"
+           "Not done: QML, Model/View table, moveToThread, Modbus, CSV/MySQL export.")
+            .arg(m_db_store.isOpen() ? m_db_store.getDatabasePath() : m_db_store.getLastError()));
 }
 
 void MainWindow::onQtBasics()

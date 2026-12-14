@@ -120,8 +120,8 @@ QVector<StoredFrame> FrameStore::fetchRecent(int limit)
 
     query.prepare(QStringLiteral(
         "SELECT id, ts, channel, len, payload, hex "
-        "FROM frames"
-        "ORDER BY id DESC"
+        "FROM frames "
+        "ORDER BY id DESC "
         "LIMIT ?"));
 
     if(limit <= 0) limit = 100;
